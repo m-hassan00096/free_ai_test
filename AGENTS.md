@@ -161,8 +161,7 @@ not like this
 ## Dont's
 - separtion of concernce validation will be in form request , logic and buisness rules in action or service layer, format data will be in resources and controller will be orchastrator for that
 
-# Files of standard
-- read files in doces accroding to this rules
+# Files of standards
 - when returning Api response read `app\Helpers\ApiResponse.php` and use it to unifiy response
 
 </laravel-boost-guidelines>
