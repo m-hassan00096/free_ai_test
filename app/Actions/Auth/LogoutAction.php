@@ -9,9 +9,8 @@ class LogoutAction
 {
     public function execute(Request $request): void
     {
-        Auth::guard('web')->logout();
+        $request->user()?->currentAccessToken()?->delete();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        Auth::forgetGuards();
     }
 }
