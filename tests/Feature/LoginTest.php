@@ -19,7 +19,7 @@ class LoginTest extends TestCase
             'password' => 'secret-password',
         ]);
 
-        $response = $this->postJson('/login', [
+        $response = $this->postJson('/api/v1/auth/login', [
             'email' => $user->email,
             'password' => 'secret-password',
         ]);
@@ -27,6 +27,7 @@ class LoginTest extends TestCase
         $response->assertOk()
             ->assertJsonStructure([
                 'user' => ['id', 'name', 'email'],
+                'accessToken',
             ]);
 
         $this->assertAuthenticatedAs($user);
@@ -40,7 +41,7 @@ class LoginTest extends TestCase
             'password' => 'secret-password',
         ]);
 
-        $response = $this->postJson('/login', [
+        $response = $this->postJson('/api/v1/auth/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
@@ -55,8 +56,10 @@ class LoginTest extends TestCase
     public function authenticated_user_can_logout(): void
     {
         $user = User::factory()->create();
+        $token = $user->createToken('test')->plainTextToken;
 
-        $response = $this->actingAs($user)->postJson('/logout');
+        $response = $this->withHeader('Authorization', 'Bearer '.$token)
+            ->postJson('/api/v1/auth/logout');
 
         $response->assertOk()
             ->assertJson(['message' => 'Logged out']);
@@ -67,7 +70,7 @@ class LoginTest extends TestCase
     #[Test]
     public function guest_cannot_logout(): void
     {
-        $response = $this->postJson('/logout');
+        $response = $this->postJson('/api/v1/auth/logout');
 
         $response->assertUnauthorized();
 

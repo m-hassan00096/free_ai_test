@@ -10,14 +10,24 @@ use Illuminate\Http\Request;
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
+|
 | Here is where you can register API routes for your application. These
 | routes are loaded by the ApiServiceProvider within a group which
 | is assigned the "api" middleware. Enjoy building your API!
 |
 */
 
-Route::post('/login', [LoginController::class, 'login']);
-Route::post('/logout', [LogoutController::class, 'logout'])->middleware('auth:sanctum');
-Route::get('/user', function (Request $request) {
-    return response()->json(['user' => UserResource::make($request->user())]);
-})->middleware('auth:sanctum');
+Route::prefix('v1')->group(function () {
+    Route::prefix('auth')->group(function () {
+        Route::post('/login', LoginController::class)->name('auth.login');
+        Route::post('/logout', LogoutController::class)
+            ->middleware('auth:sanctum')
+            ->name('auth.logout');
+
+        Route::get('/user', function (Request $request) {
+            return response()->json([
+                'user' => UserResource::make($request->user()),
+            ]);
+        })->middleware('auth:sanctum')->name('auth.user');
+    });
+});
