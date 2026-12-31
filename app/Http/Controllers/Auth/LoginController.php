@@ -2,30 +2,27 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Actions\Auth\LoginAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\UserResource;
+use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-    public function __invoke(LoginRequest $request, LoginAction $loginAction): JsonResponse|RedirectResponse
+    public function login(LoginRequest $request): JsonResponse
     {
-        $loginAction->execute(
-            email: $request->string('email')->toString(),
-            password: $request->string('password')->toString(),
-        );
+        $credentials = $request->only('email', 'password');
 
-        $request->session()->regenerate();
-
-        if (! $request->expectsJson()) {
-            return redirect()->intended('/');
+        if (!Auth::attempt($credentials)) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
-        return response()->json([
-            'user' => UserResource::make($request->user()),
-        ]);
+        $user = Auth::user();
+
+        $token = $user->createToken('api-token')->plainTextToken;
+
+        return response()->json(['user' => UserResource::make($user), 'accessToken' => $token]);
     }
 }
