@@ -92,6 +92,22 @@ Before relying on a package's API, confirm its installed version:
 ## APIs & Eloquent Resources
 
 - For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
+- in `routes/api.php` will prefix for each module for example 
+```PHP
+Route::prefix('admin')->group(function () {
+    // Matches: /admin/dashboard
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+
+    // Matches: /admin/users
+    Route::get('/users', [UserController::class, 'index']);
+});
+```
+not like this
+```PHP
+    Route::get('admin/dashboard', [DashboardController::class, 'index']);
+    Route::get('admin/users', [UserController::class, 'index']);
+```
+- endpoints will be `api/v1/auth/login` start with v1 prefix
 
 ## URL Generation
 
@@ -140,5 +156,8 @@ Before relying on a package's API, confirm its installed version:
 - Run the narrowest set of tests that covers the change. Pass a file path or `--filter=testName` to `php artisan test --compact`.
 - Rerun a test after each change to it.
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
+
+## Dont's
+- separtion of concernce validation will be in form request , logic and buisness rules in action or service layer, format data will be in resources and controller will be orchastrator for that
 
 </laravel-boost-guidelines>
