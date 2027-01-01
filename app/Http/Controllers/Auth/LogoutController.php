@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Actions\Auth\LogoutAction;
+use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,8 +14,6 @@ class LogoutController extends Controller
     {
         $logoutAction->execute($request);
 
-        return response()->json([
-            'message' => 'Logged out',
-        ]);
+        return ApiResponse::success(message: 'Logged out');
     }
 }
