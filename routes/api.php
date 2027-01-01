@@ -1,5 +1,6 @@
 <?php
 
+use App\Helpers\ApiResponse;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\UsersController;
@@ -26,7 +27,7 @@ Route::prefix('v1')->group(function () {
             ->name('auth.logout');
 
         Route::get('/user', function (Request $request) {
-            return response()->json([
+            return ApiResponse::success(data: [
                 'user' => UserResource::make($request->user()),
             ]);
         })->middleware('auth:sanctum')->name('auth.user');

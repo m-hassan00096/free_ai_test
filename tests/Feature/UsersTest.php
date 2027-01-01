@@ -21,12 +21,17 @@ class UsersTest extends TestCase
 
         $response->assertOk()
             ->assertJsonStructure([
-                'data' => [['id', 'name', 'email']],
-                'pagination' => ['total', 'perPage', 'currentPage', 'lastPage', 'from', 'to'],
+                'success',
+                'message',
+                'data' => [
+                    'items' => [['id', 'name', 'email']],
+                    'pagination' => ['total', 'perPage', 'currentPage', 'lastPage', 'from', 'to'],
+                ],
             ])
-            ->assertJsonPath('pagination.total', 3)
-            ->assertJsonPath('pagination.perPage', 15)
-            ->assertJsonPath('pagination.currentPage', 1);
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.pagination.total', 3)
+            ->assertJsonPath('data.pagination.perPage', 15)
+            ->assertJsonPath('data.pagination.currentPage', 1);
     }
 
     #[Test]
@@ -39,7 +44,7 @@ class UsersTest extends TestCase
         ]);
 
         $response->assertCreated()
-            ->assertJson(['message' => 'user has been created!', 'data' => null]);
+            ->assertJson(['success' => true, 'message' => 'user has been created!', 'data' => null]);
 
         $user = User::where('email', 'test@example.com')->first();
 
@@ -70,6 +75,7 @@ class UsersTest extends TestCase
         $response = $this->getJson("/api/v1/users/{$user->id}");
 
         $response->assertOk()
+            ->assertJsonPath('success', true)
             ->assertJsonPath('data.id', $user->id)
             ->assertJsonPath('data.name', $user->name)
             ->assertJsonPath('data.email', $user->email);
@@ -92,7 +98,7 @@ class UsersTest extends TestCase
         ]);
 
         $response->assertOk()
-            ->assertJson(['message' => 'user has been updated!', 'data' => null]);
+            ->assertJson(['success' => true, 'message' => 'user has been updated!', 'data' => null]);
 
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
@@ -131,7 +137,7 @@ class UsersTest extends TestCase
         $response = $this->deleteJson("/api/v1/users/{$user->id}");
 
         $response->assertOk()
-            ->assertJson(['message' => 'user has been deleted!', 'data' => null]);
+            ->assertJson(['success' => true, 'message' => 'user has been deleted!', 'data' => null]);
 
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
     }

@@ -26,9 +26,14 @@ class LoginTest extends TestCase
 
         $response->assertOk()
             ->assertJsonStructure([
-                'user' => ['id', 'name', 'email'],
-                'accessToken',
-            ]);
+                'success',
+                'message',
+                'data' => [
+                    'user' => ['id', 'name', 'email'],
+                    'accessToken',
+                ],
+            ])
+            ->assertJsonPath('success', true);
 
         $this->assertAuthenticatedAs($user);
     }
@@ -62,7 +67,7 @@ class LoginTest extends TestCase
             ->postJson('/api/v1/auth/logout');
 
         $response->assertOk()
-            ->assertJson(['message' => 'Logged out']);
+            ->assertJson(['success' => true, 'message' => 'Logged out', 'data' => null]);
 
         $this->assertGuest();
     }

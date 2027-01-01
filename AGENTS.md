@@ -93,7 +93,7 @@ Before relying on a package's API, confirm its installed version:
 ## APIs & Eloquent Resources
 - because it's an api based app will use `routes\api.php` file
 - For APIs, default to using Eloquent API Resources and API versioning unless existing API routes do not, then you should follow existing application convention.
-- in `routes/api.php` will prefix for each module for example 
+- in `routes/api.php` add explicit prefix for each module
 ```PHP
 Route::prefix('admin')->group(function () {
     // Matches: /admin/dashboard
@@ -160,5 +160,8 @@ not like this
 
 ## Dont's
 - separtion of concernce validation will be in form request , logic and buisness rules in action or service layer, format data will be in resources and controller will be orchastrator for that
+
+# Files of standards
+- when returning Api response read `app\Helpers\ApiResponse.php` and use it to unifiy response
 
 </laravel-boost-guidelines>

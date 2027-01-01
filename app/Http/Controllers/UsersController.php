@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Actions\Users\CreateUserAction;
 use App\Actions\Users\DeleteUserAction;
 use App\Actions\Users\UpdateUserAction;
+use App\Enums\HttpStatusCode;
+use App\Helpers\ApiResponse;
 use App\Http\Requests\Users\StoreUserRequest;
 use App\Http\Requests\Users\UpdateUserRequest;
 use App\Http\Resources\UserResource;
@@ -22,8 +24,8 @@ class UsersController extends Controller
             ->select('id', 'name', 'email')
             ->paginate(15);
 
-        return response()->json([
-            'data' => UserResource::collection($users->items()),
+        return ApiResponse::success(data: [
+            'items' => UserResource::collection($users->items()),
             'pagination' => [
                 'total' => $users->total(),
                 'perPage' => $users->perPage(),
@@ -42,10 +44,10 @@ class UsersController extends Controller
     {
         $createUserAction->execute($request->validated());
 
-        return response()->json([
-            'message' => 'user has been created!',
-            'data' => null,
-        ], 201);
+        return ApiResponse::success(
+            message: 'user has been created!',
+            status: HttpStatusCode::CREATED,
+        );
     }
 
     /**
@@ -53,10 +55,7 @@ class UsersController extends Controller
      */
     public function show(User $user): JsonResponse
     {
-        return response()->json([
-            'message' => '',
-            'data' => UserResource::make($user),
-        ]);
+        return ApiResponse::success(data: UserResource::make($user));
     }
 
     /**
@@ -66,10 +65,7 @@ class UsersController extends Controller
     {
         $updateUserAction->execute($user, $request->validated());
 
-        return response()->json([
-            'message' => 'user has been updated!',
-            'data' => null,
-        ]);
+        return ApiResponse::success(message: 'user has been updated!');
     }
 
     /**
@@ -79,9 +75,6 @@ class UsersController extends Controller
     {
         $deleteUserAction->execute($user);
 
-        return response()->json([
-            'message' => 'user has been deleted!',
-            'data' => null,
-        ]);
+        return ApiResponse::success(message: 'user has been deleted!');
     }
 }
